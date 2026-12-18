@@ -33,7 +33,17 @@ def get_random_string(length=10):
 
 
 def get_connection():
-    return psycopg2.connect(os.environ["DATABASE_URL"], connect_timeout=10)
+    url = os.environ.get("DATABASE_URL")
+    if not url:
+        raise RuntimeError("DATABASE_URL is not set on this Railway service")
+    return psycopg2.connect(url, connect_timeout=10)
+
+
+@app.errorhandler(Exception)
+def show_error(e):
+    # Show the cause on the page and in the logs to make troubleshooting easier
+    print(f"ERROR: {type(e).__name__}: {e}", flush=True)
+    return f"<h1>Error</h1><pre>{type(e).__name__}: {e}</pre>", 500
 
 
 def insert_row(conn, value):
